@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, redirect
 from flask_socketio import SocketIO
 from models import db, Task
 import pandas as pd
@@ -31,7 +31,7 @@ def add_task():
     db.session.add(new_task)
     db.session.commit()
 
-    return "Task Added Successfully"
+    return redirect('/tasks')
 
 
 @app.route('/tasks')
@@ -43,11 +43,45 @@ def get_tasks():
 
     for task in tasks:
         output += f"""
+        <div style='
+            background:#f4f4f4;
+            padding:15px;
+            margin:15px;
+            border-radius:10px;
+        '>
+
         <h3>{task.title}</h3>
-        <p>{task.description}</p>
-        <p>{task.priority}</p>
-        <p>{task.status}</p>
-        <hr>
+
+        <p><b>ID:</b> {task.id}</p>
+        <p><b>Description:</b> {task.description}</p>
+        <p><b>Priority:</b> {task.priority}</p>
+        <p><b>Status:</b> {task.status}</p>
+
+        <a href="/update-task/{task.id}">
+            <button style="
+                background:green;
+                color:white;
+                border:none;
+                padding:8px;
+                border-radius:5px;
+            ">
+                Update
+            </button>
+        </a>
+
+        <a href="/delete-task/{task.id}">
+            <button style="
+                background:red;
+                color:white;
+                border:none;
+                padding:8px;
+                border-radius:5px;
+            ">
+                Delete
+            </button>
+        </a>
+
+        </div>
         """
 
     return output
@@ -65,11 +99,16 @@ def update_task(id):
 
     task = Task.query.get(id)
 
-    task.status = "Completed"
+    if task:
+        task.status = "Completed"
 
-    db.session.commit()
+        db.session.commit()
 
-    return f"Task {id} Updated Successfully"
+        return f"Task {id} Updated Successfully"
+
+    else:
+        return f"Task {id} Not Found"
+    
 @app.route('/analytics')
 def analytics():
 
